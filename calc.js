@@ -25,9 +25,10 @@ function parseScaled(value, scale, options = {}) {
   }
 
   raw = raw.trim().replace(/[−–—]/g, "-");
-  if (allowDollar) raw = raw.replace(/\$/g, "");
-  raw = raw.replace(/\s+/g, "");
-  if (allowPercent) raw = raw.replace(/%$/, "");
+  // Strip only field decorations. Removing interior characters can turn a
+  // pasted pair of amounts into one much larger bill.
+  if (allowDollar) raw = raw.replace(/^(-?)\$\s*/, "$1");
+  if (allowPercent) raw = raw.replace(/\s*%$/, "");
   if (raw === "") return { error: "invalid" };
 
   let negative = false;

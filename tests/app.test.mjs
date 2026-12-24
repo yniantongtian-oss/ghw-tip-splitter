@@ -179,3 +179,13 @@ test("formats cents as USD", () => {
   assert.equal(formatUSD(100000), "$1,000.00");
   assert.equal(formatUSD(1.5), "—");
 });
+
+test("rejects pasted pairs of amounts and misplaced currency symbols", () => {
+  for (const bill of ["12 34", "1$2", "$$50", "10 $20", "50$"]) {
+    assert.equal(calculate({ bill, tipPercent: 0, people: 1 }).errors.bill, "bill_invalid");
+  }
+  assert.equal(calculate({ bill: 50, tipPercent: "1 5%", people: 1 }).errors.tip, "tip_invalid");
+  const valid = calculate({ bill: " $ 1,234.50 ", tipPercent: "10 %", people: 2 });
+  assert.equal(valid.totalCents, 135795);
+  assert.equal(calculate({ bill: "-$5", tipPercent: 0, people: 1 }).errors.bill, "bill_negative");
+});
